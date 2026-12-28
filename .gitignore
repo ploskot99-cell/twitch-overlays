@@ -11,3 +11,7 @@ assets/sounds/*.wav
 
 # Machine-local tool permissions, not project config
 .claude/settings.local.json
+
+# Discord bot: tokens and the id of the current announcement
+discord/config.json
+discord/state.json
