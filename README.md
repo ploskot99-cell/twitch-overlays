@@ -319,6 +319,70 @@ node serve.js
 
 ---
 
+## Discord bot
+
+Ένα bot που κάνει τρία πράγματα στον Discord server του streamer:
+
+1. **Ανακοίνωση live** μόλις ξεκινήσει το stream — τίτλος, παιχνίδι,
+   θεατές, preview και κουμπί «Δες το stream». Όσο τρέχει, ενημερώνεται κάθε
+   λίγα λεπτά. Όταν τελειώσει, η **ίδια** ανακοίνωση γίνεται «το stream
+   τελείωσε — κράτησε 2ώ 14λ». Αν το stream πέσει και ξαναμπεί μέσα σε 15
+   λεπτά, ξαναζωντανεύει το ίδιο μήνυμα — κανείς δεν παίρνει δεύτερο ping.
+2. **Alerts στο Discord**: subs, resubs, gift subs, bits, raids — με τα
+   **ίδια κείμενα** που έχουν τα alerts στο overlay. Ένα gift bomb 50 subs
+   γράφεται μία φορά, όχι 51.
+3. **Slash commands**: `/live` και `/uptime`.
+
+Δεν θέλει `npm install` — μόνο Node 22 ή νεότερο.
+
+### Στήσιμο
+
+1. [discord.com/developers/applications](https://discord.com/developers/applications)
+   → *New Application* → *Bot* → *Reset Token* → κράτα το token.
+2. Ένα app στο [dev.twitch.tv/console](https://dev.twitch.tv/console)
+   (Category: *Chat Bot*, Redirect URL: `http://localhost`) → Client ID και
+   *New Secret*. Χωρίς login — το bot βλέπει μόνο δημόσια στοιχεία.
+3. Αντίγραψε το `discord/config.example.json` σε **`discord/config.json`**
+   και συμπλήρωσε:
+
+| Πεδίο | Τι είναι |
+|---|---|
+| `discordToken` | το token του bot |
+| `guildId` | ID του server — έτσι τα `/live` `/uptime` εμφανίζονται αμέσως (κενό = παντού, σε έως μία ώρα) |
+| `client` | π.χ. `kenji` — παίρνει κανάλι, όνομα και κείμενα alerts από το `clients/kenji.json` |
+| `channel` | αλλιώς, το Twitch κανάλι κατευθείαν |
+| `twitch.clientId` `twitch.clientSecret` | από το βήμα 2 |
+| `live.channelId` | Discord κανάλι για τις ανακοινώσεις (κενό = καμία) |
+| `live.mention` | `@everyone`, `@here`, `<@&ID_ρόλου>` ή κενό |
+| `live.message` | το κείμενο πάνω από την κάρτα — `{mention}` `{name}` `{title}` `{url}` |
+| `events.channelId` | Discord κανάλι για τα alerts (κενό = κανένα) |
+| `events.types` | ποια alerts — `sub` `resub` `subgift` `subbomb` `cheer` `raid` |
+| `events.minCheer` | κάτω από τόσα bits δεν γράφεται (προεπιλογή: το `minCheer` του overlay) |
+
+> IDs: Discord → *Ρυθμίσεις → Για προχωρημένους → Developer Mode*, μετά
+> δεξί κλικ σε κανάλι ή server → *Copy ID*.
+
+4. Τρέξε μία φορά:
+
+```bash
+node discord/bot.js kenji --test
+```
+
+Τυπώνει το **link πρόσκλησης** (άνοιξέ το για να μπει το bot στον server) και
+στέλνει μία δοκιμαστική ανακοίνωση και δείγματα alerts, χωρίς να κάνει ping
+σε κανέναν. Αν κάποιο κανάλι δεν φαίνεται, το λέει.
+
+5. Μετά, για κανονική λειτουργία: **`start-bot.cmd`** (ή `node discord/bot.js`).
+   Το παράθυρο μένει ανοιχτό όσο θες το bot online.
+
+Το `discord/config.json` (με τα tokens) και το `discord/state.json` (ποιο
+μήνυμα είναι η τρέχουσα ανακοίνωση) **δεν** μπαίνουν στο git.
+
+> Τα **follows** και οι **δωρεές** δεν φτάνουν στο bot — όπως και στο source
+> `chat` των overlays, δεν περνάνε από το chat του Twitch.
+
+---
+
 ## Ρυθμίσεις OBS που αξίζουν
 
 - ✅ **Shutdown source when not visible**
@@ -346,5 +410,6 @@ make-se.js              χτίζει το dist/<όνομα>-se/ (StreamElements 
 se-preview.html         δοκιμή των SE widgets πριν την επικόλληση
 dist/                   τα έτοιμα πακέτα προς παράδοση
 serve.js  start.cmd     τοπικός server για http://localhost:8777
+discord/  start-bot.cmd το Discord bot (ρυθμίσεις: discord/config.json)
 assets/sounds/          βάλε εδώ τα mp3
 ```

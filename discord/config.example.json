@@ -1,0 +1,22 @@
+{
+  "discordToken": "",
+  "guildId": "",
+
+  "client": "",
+  "channel": "",
+
+  "twitch": { "clientId": "", "clientSecret": "" },
+
+  "live": {
+    "channelId": "",
+    "mention": "@everyone",
+    "message": "{mention} Ξεκίνησε το stream! 🔴",
+    "pollSeconds": 60
+  },
+
+  "events": {
+    "channelId": "",
+    "types": ["sub", "resub", "subgift", "subbomb", "cheer", "raid"],
+    "minCheer": 100
+  }
+}
